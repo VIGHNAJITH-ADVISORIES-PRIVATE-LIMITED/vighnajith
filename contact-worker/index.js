@@ -64,8 +64,7 @@ export default {
     if (request.method !== 'POST') return reply(405, { ok: false, error: 'method' });
     if (request.headers.get('Origin') !== ORIGIN) return reply(403, { ok: false, error: 'origin' });
     const visitor = visitorKey(request.headers.get('CF-Connecting-IP') ?? 'unknown');
-    const ok = (await env.LIMIT.limit({ key: visitor })).success && (await env.LIMIT_ALL.limit({ key: 'all' })).success;
-    if (!ok) return reply(429, { ok: false, error: 'rate' });
+    if (!(await env.LIMIT.limit({ key: visitor })).success) return reply(429, { ok: false, error: 'rate' });
 
     const body = await readBody(request);
     if (body === null) return reply(413, { ok: false, error: 'size' });
@@ -74,6 +73,8 @@ export default {
     if (input?.website) return reply(200, { ok: true }); // hidden field: only bots fill it
     const enquiry = clean(input);
     if (!enquiry) return reply(400, { ok: false, error: 'fields' });
+    // checked last, so junk requests cannot use up the quota real visitors share
+    if (!(await env.LIMIT_ALL.limit({ key: 'all' })).success) return reply(429, { ok: false, error: 'rate' });
 
     try {
       await env.EMAIL.send(compose(enquiry));

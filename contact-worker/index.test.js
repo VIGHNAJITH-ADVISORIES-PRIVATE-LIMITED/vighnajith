@@ -7,15 +7,16 @@ const good = { name: 'Asha Rao', email: 'asha@example.com', phone: '+91 90000 00
 
 async function post(body, { origin = 'https://vighnajith.com', allow = true, allowAll = true, fail = false } = {}) {
   const sent = [];
+  let quotaUsed = 0;
   const env = {
     LIMIT: { limit: async () => ({ success: allow }) },
-    LIMIT_ALL: { limit: async () => ({ success: allowAll }) },
+    LIMIT_ALL: { limit: async () => { quotaUsed++; return { success: allowAll }; } },
     EMAIL: { send: async (m) => { if (fail) throw Object.assign(new Error('down'), { code: 'E_TEST' }); sent.push(m); } },
   };
   const res = await worker.fetch(new Request('https://vighnajith.com/api/contact', {
     method: 'POST', headers: { Origin: origin }, body: typeof body === 'string' ? body : JSON.stringify(body),
   }), env);
-  return { status: res.status, body: await res.json(), sent };
+  return { status: res.status, body: await res.json(), sent, quotaUsed };
 }
 
 test('a valid enquiry is emailed to Vijay with reply-to set to the visitor', async () => {
@@ -46,6 +47,13 @@ test('bad input, bots, other sites and floods send nothing', async () => {
   ]) {
     const r = await post(body, opts);
     assert.deepEqual([r.status, r.sent.length], [status, 0]);
+  }
+});
+
+test('only a sendable enquiry uses the shared quota', async () => {
+  assert.equal((await post(good)).quotaUsed, 1);
+  for (const body of ['{bad', { ...good, email: 'nope' }, { ...good, website: 'spam' }]) {
+    assert.equal((await post(body)).quotaUsed, 0);
   }
 });
 
