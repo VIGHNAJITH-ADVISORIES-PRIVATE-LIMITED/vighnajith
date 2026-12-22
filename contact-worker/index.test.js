@@ -1,14 +1,15 @@
 // run: node --test contact-worker
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker from './index.js';
+import worker, { visitorKey } from './index.js';
 
 const good = { name: 'Asha Rao', email: 'asha@example.com', phone: '+91 90000 00000', company: '', service: 'Direct Taxation', message: 'Need help with <TDS> filing.' };
 
-async function post(body, { origin = 'https://vighnajith.com', allow = true, fail = false } = {}) {
+async function post(body, { origin = 'https://vighnajith.com', allow = true, allowAll = true, fail = false } = {}) {
   const sent = [];
   const env = {
     LIMIT: { limit: async () => ({ success: allow }) },
+    LIMIT_ALL: { limit: async () => ({ success: allowAll }) },
     EMAIL: { send: async (m) => { if (fail) throw Object.assign(new Error('down'), { code: 'E_TEST' }); sent.push(m); } },
   };
   const res = await worker.fetch(new Request('https://vighnajith.com/api/contact', {
@@ -40,10 +41,19 @@ test('bad input, bots, other sites and floods send nothing', async () => {
     [{ ...good, website: 'spam' }, {}, 200],
     [good, { origin: 'https://evil.example' }, 403],
     [good, { allow: false }, 429],
+    [good, { allowAll: false }, 429],
+    ['x'.repeat(16001), {}, 413],
   ]) {
     const r = await post(body, opts);
     assert.deepEqual([r.status, r.sent.length], [status, 0]);
   }
+});
+
+test('IPv6 visitors are limited by /64, IPv4 by address', () => {
+  assert.equal(visitorKey('203.0.113.7'), '203.0.113.7');
+  assert.equal(visitorKey('2001:db8:1:2:3:4:5:6'), '2001:db8:1:2');
+  assert.equal(visitorKey('2001:db8:1:2::9'), '2001:db8:1:2');
+  assert.equal(visitorKey('2001:db8::1'), '2001:db8:0:0');
 });
 
 test('a failed send is reported, never shown as sent', async () => {
