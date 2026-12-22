@@ -88,7 +88,7 @@ summary:hover h3{color:var(--marigold-deep)}
 .services summary h3{font-size:clamp(1.35rem,1.1rem + 1vw,1.95rem);letter-spacing:-.025em}
 summary p{grid-column:1}
 .answer{padding:0 2.75rem 1.9rem 0;max-width:46em}
-.answer li{margin-top:.6rem;padding-left:1.6rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5l5 5L20 6.5' fill='none' stroke='%23F99A1C' stroke-width='4'/%3E%3C/svg%3E") 0 .38em/1rem no-repeat}
+.answer li,.product li{margin-top:.6rem;padding-left:1.6rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5l5 5L20 6.5' fill='none' stroke='%23F99A1C' stroke-width='4'/%3E%3C/svg%3E") 0 .38em/1rem no-repeat}
 .answer strong{color:var(--ink)}
 
 /* who we work with */
@@ -136,10 +136,13 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--marigold);outlin
 .status strong{display:block}
 
 /* products */
-.product{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:3rem clamp(2rem,6vw,6rem);margin-top:clamp(2.5rem,5vw,4.5rem)}
-.product .btn{margin-top:1.8rem}
+.product{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3rem clamp(2rem,6vw,6rem);margin-top:clamp(2.5rem,5vw,4.5rem)}
+.product .actions{justify-content:flex-start}
+.product .btn-line{border-color:var(--ink);color:var(--ink)}
+.product .btn-line:hover{background:var(--ink);color:#fff}
+.product img{grid-column:1/-1;width:100%;height:auto;border-radius:14px}
 .product h2{font-size:clamp(1.8rem,1.2rem + 2vw,2.8rem);margin-bottom:1rem}
-.product dl{display:grid;gap:1.2rem}
+.product dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1.8rem clamp(2rem,4vw,4rem)}
 .product dt{color:var(--ink);font-weight:700}
 .product dd a{overflow-wrap:anywhere;text-underline-offset:4px}
 .page-title{font-size:clamp(2.7rem,1rem + 6vw,5.6rem);line-height:1;letter-spacing:-.045em}
