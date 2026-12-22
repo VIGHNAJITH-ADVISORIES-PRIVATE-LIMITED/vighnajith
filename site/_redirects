@@ -1,0 +1,2 @@
+# Pages can keep serving removed files, so redirect the unpublished film
+/video/* / 302
