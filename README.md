@@ -60,13 +60,9 @@ Note: GoDaddy keeps answering for the zone with its old parking records after th
 
 If the domain also has email (vijay@vighnajith.com), copy its MX/TXT records from GoDaddy DNS into Cloudflare DNS before changing nameservers, or email will stop.
 
-## Embed the video on the site
+## Brand film
 
-```html
-<video controls playsinline preload="metadata" poster="/video/vighnajith-brand-film-poster.png" style="width:100%;aspect-ratio:16/9">
-  <source src="/video/vighnajith-brand-film.mp4" type="video/mp4">
-</video>
-```
+The finished film is in `film/renders` and is not published, because it shows a direct phone number.
 
 ## Rebuild the video (optional)
 
