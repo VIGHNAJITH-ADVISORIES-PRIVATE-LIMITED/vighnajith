@@ -1,10 +1,31 @@
 const TO = 'vijay@vighnajith.com';
 const FROM = { email: 'website@vighnajith.com', name: 'Vighnajith website' };
 const ORIGIN = 'https://vighnajith.com';
+const MAX_BYTES = 16000; // room for a full message in Kannada or Telugu, at 3 bytes a letter
 const LIMITS = { name: 100, email: 200, phone: 30, company: 150, service: 80, message: 2000 };
 
 const reply = (status, body) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const escape = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** One IPv6 customer owns a whole /64, so limit by that prefix, not by address. */
+export function visitorKey(ip) {
+  if (!ip.includes(':')) return ip;
+  const [head, tail] = ip.split('::').map((part) => part.split(':').filter(Boolean));
+  const gap = tail ? Array(8 - head.length - tail.length).fill('0') : [];
+  return [...head, ...gap, ...(tail ?? [])].slice(0, 4).join(':');
+}
+
+/** Reads the body as text, or returns null as soon as it passes MAX_BYTES. */
+async function readBody(request) {
+  const decoder = new TextDecoder();
+  let size = 0, text = '';
+  for await (const chunk of request.body ?? []) {
+    size += chunk.byteLength;
+    if (size > MAX_BYTES) return null;
+    text += decoder.decode(chunk, { stream: true });
+  }
+  return text + decoder.decode();
+}
 
 /** Returns the cleaned enquiry, or null if any field is missing, malformed or too long. */
 export function clean(input) {
@@ -42,11 +63,12 @@ export default {
   async fetch(request, env) {
     if (request.method !== 'POST') return reply(405, { ok: false, error: 'method' });
     if (request.headers.get('Origin') !== ORIGIN) return reply(403, { ok: false, error: 'origin' });
-    const { success } = await env.LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'unknown' });
-    if (!success) return reply(429, { ok: false, error: 'rate' });
+    const visitor = visitorKey(request.headers.get('CF-Connecting-IP') ?? 'unknown');
+    const ok = (await env.LIMIT.limit({ key: visitor })).success && (await env.LIMIT_ALL.limit({ key: 'all' })).success;
+    if (!ok) return reply(429, { ok: false, error: 'rate' });
 
-    const body = await request.text();
-    if (body.length > 8000) return reply(413, { ok: false, error: 'size' });
+    const body = await readBody(request);
+    if (body === null) return reply(413, { ok: false, error: 'size' });
     let input;
     try { input = JSON.parse(body); } catch { return reply(400, { ok: false, error: 'json' }); }
     if (input?.website) return reply(200, { ok: true }); // hidden field: only bots fill it
