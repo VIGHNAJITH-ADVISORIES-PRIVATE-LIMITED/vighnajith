@@ -4,10 +4,14 @@ Website and brand film for Vighnajith Advisories Private Limited, Bengaluru.
 
 ```
 site/   the deployable website (static, no build step)
-  index.html            the one-page site
+  index.html            the home page
+  products/             products page
+  style.css, app.js     shared by both pages
+  img/                  logo and photos
   video/                brand film: web version (30 fps, ~9 MB), 1080p60 master, poster
-  og-image.png          1200x630 share image
+  og-image.jpg          1200x630 share image
   robots.txt, sitemap.xml, _headers
+contact-worker/   Cloudflare Worker that emails contact form enquiries
 film/   source of the 60 s motion-graphics video (canvas film, rendered from code)
 ```
 
@@ -23,15 +27,24 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npx wrangler pages deploy sit
 - A deploy never touches DNS or custom domains. The old GoDaddy "Launching Soon" page can only come back through DNS, never through a deploy.
 - Keep the token in `.env` (git-ignored) as `CLOUDFLARE_API_TOKEN`; never paste it into commands or logs.
 
-### Content-Security-Policy hashes
+`site/_headers` allows scripts from this site only. Keep JavaScript in `site/app.js`; inline scripts are blocked.
 
-`site/_headers` allows the two inline `<script>` blocks in `index.html` by SHA-256 hash. After editing either inline script, regenerate the hashes or the script is blocked:
+## Contact form email
 
-```
-node -e "const h=require('fs').readFileSync('site/index.html','utf8');for(const m of h.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*ld\+json)[^>]*>([\s\S]*?)<\/script>/g))console.log('sha256-'+require('crypto').createHash('sha256').update(m[1]).digest('base64'))"
-```
+The form posts to `https://vighnajith.com/api/contact`, handled by the Cloudflare Worker in `contact-worker/`. It checks the fields, limits each visitor to 5 requests a minute, and emails vijay@vighnajith.com with reply-to set to the visitor. Nothing is stored. If the email cannot be sent, the page says so and offers a pre-filled email draft and the phone number.
 
-Put the printed values in `script-src` in `site/_headers`. Test on a preview branch first and check the browser console for CSP errors.
+One-time setup in the Cloudflare dashboard, needed before any email is delivered:
+
+1. Compute > Email Service > Email Sending > Onboard Domain > `vighnajith.com`. This adds records on the `cf-bounce` subdomain.
+2. Email Routing > Destination Addresses > add `vijay@vighnajith.com`, then open the verification link sent to that inbox.
+
+Do not enable Email Routing for the domain and do not change its MX records: mail is on Google Workspace.
+
+Test with `node --test contact-worker`. Deploy by hand with `npx wrangler deploy` inside `contact-worker`; the API token needs Workers Scripts Edit and Workers Routes Edit.
+
+## Photos
+
+Photos in `site/img` are from Unsplash (Unsplash License), each kept in 960, 1920 and 3840 px widths. Unsplash IDs: hero `nApaSgkzaxg`, setup `HJckKnwCXxQ`, books `sW02MHv37yk`, tax `JhevWHCbVyw`, filings `snNHKZ-mGfE`, audit `k2eh5qyrce4`, about `Oexx7cEMKFA`.
 
 ## Connect vighnajith.com (GoDaddy)
 
@@ -56,5 +69,5 @@ If the domain also has email (vijay@vighnajith.com), copy its MX/TXT records fro
 ## Rebuild the video (optional)
 
 The film is `film/film.js` (a pure function of time, 120 bpm, 60 s) rendered with the motion-reel skill's `render.mjs`, `sfx.mjs` and `mix.mjs`.
-`cd film && npm i && npx playwright install chromium`, then `node shots.mjs && node shots2.mjs` to re-capture the site UI into `assets/shots` (do this after any site change).
+`cd film && npm i && npx playwright install chromium`, then `node shots.mjs && node shots2.mjs` to re-capture the site UI into `assets/shots` (the capture scripts still target the previous site design and need new selectors first).
 `audio/mix.m4a` is the mastered soundtrack.
