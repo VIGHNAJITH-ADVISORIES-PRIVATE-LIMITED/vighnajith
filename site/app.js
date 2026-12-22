@@ -92,7 +92,7 @@ if (form) {
       const reply = await res.json();
       if (!res.ok || reply.ok !== true) throw new Error(reply.error || res.status);
       form.reset();
-      say(false, 'Enquiry sent.', 'It has reached Vijay at Vighnajith Advisories, who will reply to ' + data.email + ' or call ' + data.phone + '.');
+      say(false, 'Thank you for contacting Vighnajith Advisories.', 'We have received your enquiry. Our team will review it and contact you shortly.');
     } catch (err) {
       console.error('Enquiry not sent:', err);
       const body = `Name: ${data.name}\nPhone: ${data.phone}\nCompany: ${data.company}\nService: ${data.service}\n\n${data.message}`;
@@ -101,7 +101,7 @@ if (form) {
       link.href = 'mailto:vijay@vighnajith.com?subject=' + encodeURIComponent('Website enquiry: ' + data.service) + '&body=' + encodeURIComponent(body);
       link.textContent = 'Send it from your own email';
       say(true, 'Your enquiry was not sent.', '');
-      status.append(link, ' (your details are already filled in), or call +91 90356 89708.');
+      status.append(link, ' (your details are already filled in) and our team will contact you.');
     }
     button.disabled = false;
     button.textContent = 'Send enquiry';

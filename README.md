@@ -31,7 +31,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npx wrangler pages deploy sit
 
 ## Contact form email
 
-The form posts to `https://vighnajith.com/api/contact`, handled by the Cloudflare Worker in `contact-worker/`. It checks the fields, limits each visitor to 5 requests a minute (30 for the whole site), and emails vijay@vighnajith.com with reply-to set to the visitor. Nothing is stored. If the email cannot be sent, the page says so and offers a pre-filled email draft and the phone number.
+The form posts to `https://vighnajith.com/api/contact`, handled by the Cloudflare Worker in `contact-worker/`. It checks the fields, limits each visitor to 5 requests a minute (30 for the whole site), and emails vijay@vighnajith.com with reply-to set to the visitor. Nothing is stored. If the email cannot be sent, the page says so and offers a pre-filled email draft.
 
 One-time setup in the Cloudflare dashboard, needed before any email is delivered:
 
