@@ -1,0 +1,110 @@
+'use strict';
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+
+/* mobile menu */
+const menu = $('.menu'), nav = $('.nav');
+function setMenu(open) {
+  nav.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', open);
+  menu.textContent = open ? 'Close' : 'Menu';
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menu.focus(); }
+});
+matchMedia('(min-width:961px)').addEventListener('change', () => setMenu(false));
+
+/* links such as #svc-gst open the matching service */
+function openTarget() {
+  const el = document.getElementById(location.hash.slice(1));
+  if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView(); }
+}
+addEventListener('hashchange', openTarget);
+openTarget();
+
+/* scroll: hero photo clears, then each story photo slides over the last */
+const stage = $('.hero-stage');
+if (stage) {
+  const still = matchMedia('(prefers-reduced-motion:reduce)');
+  const hero = $('.hero'), scenes = $$('.story-text article'), photos = $$('.story-photos img');
+  const clamp = (n) => Math.min(1, Math.max(0, n));
+  let queued = false;
+  const draw = () => {
+    queued = false;
+    const vh = innerHeight;
+    const room = hero.offsetHeight - stage.offsetHeight;
+    stage.style.setProperty('--p', still.matches || room <= 0 ? 0 : clamp((scrollY - hero.offsetTop) / room));
+    scenes.forEach((s, i) => {
+      const p = clamp((vh - s.getBoundingClientRect().top) / (vh * 0.75));
+      photos[i].style.setProperty('--p', still.matches ? Math.round(p) : p);
+    });
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  draw();
+}
+
+/* contact form */
+const form = $('#enquiry');
+if (form) {
+  const status = $('.status'), button = form.querySelector('button');
+  const checks = {
+    name: [(v) => v.length >= 2, 'Enter your full name.'],
+    email: [(v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), 'Enter an email address like name@company.com.'],
+    phone: [(v) => /^[+()\d\s.-]+$/.test(v) && v.replace(/\D/g, '').length >= 10, 'Enter a phone number with at least 10 digits.'],
+    service: [(v) => v !== '', 'Choose a service, or "Not sure yet".'],
+    message: [(v) => v.length >= 10, 'Describe what you need in a sentence or two.'],
+  };
+  const check = (key) => {
+    const field = form.elements[key], ok = checks[key][0](field.value.trim());
+    field.setAttribute('aria-invalid', !ok);
+    $('#' + key + '-err').textContent = ok ? '' : checks[key][1];
+    return ok;
+  };
+  Object.keys(checks).forEach((key) => {
+    form.elements[key].addEventListener('change', () => check(key));
+  });
+  const say = (bad, title, text) => {
+    const strong = document.createElement('strong');
+    strong.textContent = title;
+    status.className = 'status full' + (bad ? ' bad' : '');
+    status.replaceChildren(strong, text);
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const wrong = Object.keys(checks).filter((key) => !check(key));
+    if (wrong.length) { form.elements[wrong[0]].focus(); return; }
+    const data = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim()]));
+    button.disabled = true;
+    button.textContent = 'Sending enquiry';
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      /* a static host can answer 200 with HTML, so only the Worker's own reply counts as sent */
+      const reply = await res.json();
+      if (!res.ok || reply.ok !== true) throw new Error(reply.error || res.status);
+      form.reset();
+      say(false, 'Enquiry sent.', 'It has reached Vijay at Vighnajith Advisories, who will reply to ' + data.email + ' or call ' + data.phone + '.');
+    } catch (err) {
+      console.error('Enquiry not sent:', err);
+      const body = `Name: ${data.name}\nPhone: ${data.phone}\nCompany: ${data.company}\nService: ${data.service}\n\n${data.message}`;
+      const link = document.createElement('a');
+      link.className = 'text-link';
+      link.href = 'mailto:vijay@vighnajith.com?subject=' + encodeURIComponent('Website enquiry: ' + data.service) + '&body=' + encodeURIComponent(body);
+      link.textContent = 'Send it from your own email';
+      say(true, 'Your enquiry was not sent.', '');
+      status.append(link, ' (your details are already filled in), or call +91 90356 89708.');
+    }
+    button.disabled = false;
+    button.textContent = 'Send enquiry';
+    status.focus();
+  });
+}
