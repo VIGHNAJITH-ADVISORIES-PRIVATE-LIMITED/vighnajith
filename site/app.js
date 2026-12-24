@@ -17,13 +17,46 @@ addEventListener('keydown', (e) => {
 });
 matchMedia('(min-width:961px)').addEventListener('change', () => setMenu(false));
 
-/* links such as #svc-gst open the matching service */
-function openTarget() {
-  const el = document.getElementById(location.hash.slice(1));
-  if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView(); }
+/* services: "Learn more" buttons and links such as #svc-gst open the matching detail dialog */
+const openService = (id) => {
+  const d = document.getElementById(id);
+  if (!d || d.tagName !== 'DIALOG') return false;
+  if (!d.open) d.showModal();
+  return true;
+};
+document.addEventListener('click', (e) => {
+  const opener = e.target.closest('[data-open]');
+  if (opener) { openService(opener.dataset.open); return; }
+  const link = e.target.closest('a[href^="#svc-"]');
+  if (link && openService(link.hash.slice(1))) { e.preventDefault(); return; }
+  const cta = e.target.closest('dialog [data-close]');
+  if (cta) {
+    const d = cta.closest('dialog'), pick = $('#service');
+    if (pick) pick.value = d.dataset.service;
+    d.close();
+  }
+});
+$$('dialog.svc').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
+const openFromHash = () => { if (location.hash.startsWith('#svc-')) openService(location.hash.slice(1)); };
+addEventListener('hashchange', openFromHash);
+openFromHash();
+
+/* services rail: arrows move one card and switch off at either end */
+const rail = $('.rail');
+if (rail) {
+  const prev = $('.rail-prev'), next = $('.rail-next');
+  const step = () => rail.firstElementChild.getBoundingClientRect().width + parseFloat(getComputedStyle(rail).columnGap);
+  const move = (dir) => rail.scrollBy({ left: dir * step(), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  const sync = () => {
+    prev.disabled = rail.scrollLeft <= 4;
+    next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4;
+  };
+  prev.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => move(1));
+  rail.addEventListener('scroll', sync, { passive: true });
+  addEventListener('resize', sync);
+  sync();
 }
-addEventListener('hashchange', openTarget);
-openTarget();
 
 /* scroll: hero photo clears, then each story photo slides over the last */
 const stage = $('.hero-stage');
