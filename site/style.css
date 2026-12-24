@@ -99,6 +99,32 @@ summary p{grid-column:1}
 .answer li,.product li{margin-top:.6rem;padding-left:1.6rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5l5 5L20 6.5' fill='none' stroke='%23F99A1C' stroke-width='4'/%3E%3C/svg%3E") 0 .38em/1rem no-repeat}
 .answer strong{color:var(--ink)}
 
+/* delivery models: two photo cards */
+.models .lead{margin-top:1.3rem}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,3vw,3rem);margin-top:clamp(2.5rem,5vw,4.5rem)}
+.cards figure{margin:0}
+.cards img{width:100%;aspect-ratio:3/2;height:auto;object-fit:cover;border-radius:8px}
+.cards figcaption{margin-top:1.5rem;max-width:32em}
+.cards h3{font-size:clamp(1.5rem,1.2rem + 1vw,2rem);margin-bottom:.6rem}
+.points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem clamp(2rem,4vw,4rem);margin-top:clamp(2.5rem,5vw,4rem);padding-top:2rem;border-top:1px solid var(--line)}
+.points li,.split li{padding-left:1.6rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5l5 5L20 6.5' fill='none' stroke='%23F99A1C' stroke-width='4'/%3E%3C/svg%3E") 0 .38em/1rem no-repeat}
+
+/* start-ups: photo and text side by side */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.split img{width:100%;height:100%;min-height:34rem;object-fit:cover}
+.split>div{padding:var(--gap-y) var(--gutter);max-width:44rem;align-self:center}
+.split .lead{margin-top:1.3rem}
+.split ul{margin:2rem 0 2.5rem;display:grid;gap:1rem}
+.split strong{color:var(--ink)}
+
+/* Bengaluru band: full-bleed photo under a plum veil */
+.band{position:relative;overflow:hidden;background:var(--ink);padding-block:clamp(7rem,5rem + 10vw,14rem)}
+.band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.band::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(29,16,36,.92),rgba(29,16,36,.55) 70%,rgba(29,16,36,.3))}
+.band .wrap{position:relative;z-index:2}
+.band h2{color:#fff;max-width:12em}
+.band .lead{color:#fff;margin-top:1.5rem}
+
 /* who we work with */
 .who ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5rem clamp(2rem,4vw,4rem);margin-top:clamp(2.5rem,5vw,4.5rem)}
 .who h3{font-size:clamp(1.5rem,1.2rem + 1vw,2rem);margin-bottom:.8rem}
@@ -192,6 +218,8 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--marigold);outlin
   .story{display:block}
   .story-photos{height:46svh;z-index:1}
   .story-text article{min-height:62svh;padding-block:2rem;gap:1rem}
+  .cards,.points,.split{grid-template-columns:minmax(0,1fr)}
+  .split img{min-height:0;aspect-ratio:3/2}
   .services .wrap,.faq .wrap,.numbers .wrap,.about,.contact .wrap,.product{grid-template-columns:minmax(0,1fr)}
   .stick{position:static}
   .about img{min-height:0;aspect-ratio:3/2}

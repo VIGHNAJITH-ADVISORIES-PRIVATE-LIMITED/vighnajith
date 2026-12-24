@@ -44,7 +44,7 @@ Test with `node --test contact-worker`. Deploy by hand with `npx wrangler deploy
 
 ## Photos
 
-Photos in `site/img` are from Unsplash (Unsplash License), each kept in 960, 1920 and 3840 px widths. Unsplash IDs: hero `nApaSgkzaxg`, setup `HJckKnwCXxQ`, books `sW02MHv37yk`, tax `JhevWHCbVyw`, filings `snNHKZ-mGfE`, audit `k2eh5qyrce4`, about `Oexx7cEMKFA`.
+Photos in `site/img` are from Unsplash (Unsplash License), each kept in 960, 1920 and 3840 px widths. Unsplash IDs: hero `nApaSgkzaxg`, setup `HJckKnwCXxQ`, books `sW02MHv37yk`, tax `JhevWHCbVyw`, filings `snNHKZ-mGfE`, audit `k2eh5qyrce4`, about `Oexx7cEMKFA`, payroll `jpqyfK7GB4w` (Towfiqu barbhuiya), online `hpjSkU2UYSU` (Carlos Muza), onsite `GWe0dlVD9e0` (Benjamin Child), startups `Of_m3hMsoAA` (Jud Mackrill), city `XVyrHtQdNlk` (Priyansh Patidar, Bengaluru).
 
 `straft-screenplay-*.webp` is the official Straft Studio screenshot from its [Microsoft Store listing](https://apps.microsoft.com/detail/9ngpjg8kzm52), in 1200 and 2400 px widths.
 
