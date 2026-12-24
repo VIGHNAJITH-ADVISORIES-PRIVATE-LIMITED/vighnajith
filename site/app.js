@@ -48,6 +48,25 @@ if (stage) {
   draw();
 }
 
+/* numbers count up once on first view; the HTML already holds the final values */
+const counters = $$('[data-count]');
+if (counters.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+  const run = (el) => {
+    const to = +el.dataset.count, from = +(el.dataset.from || 0), plus = el.textContent.endsWith('+') ? '+' : '';
+    const t0 = performance.now(), ms = 1800;
+    const step = (t) => {
+      const k = Math.min(1, Math.max(0, (t - t0) / ms)), ease = 1 - (1 - k) ** 3;
+      el.textContent = Math.round(from + (to - from) * ease) + plus;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { seen.unobserve(e.target); run(e.target); }
+  }), { threshold: 0.6 });
+  counters.forEach((el) => seen.observe(el));
+}
+
 /* contact form */
 const form = $('#enquiry');
 if (form) {
